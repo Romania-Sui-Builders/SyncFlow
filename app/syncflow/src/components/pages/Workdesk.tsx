@@ -3,7 +3,6 @@ import { useBoardWithTasks } from "../../hooks/useBoard";
 import {
   useCreateTaskMutation,
   useUpdateTaskStatusMutation,
-  useCreateSubtaskMutation,
   useDeleteTaskMutation,
   useAddAdminMutation,
   useAddContributorMutation,
@@ -24,16 +23,14 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
-  const [showCreateSubtaskModal, setShowCreateSubtaskModal] = useState(false);
+  const [showTaskDetail, setShowTaskDetail] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [taskFormData, setTaskFormData] = useState({ name: "", description: "", dueDate: "" });
-  const [subtaskFormData, setSubtaskFormData] = useState({ name: "", description: "" });
 
   const { board, tasks, isLoading, error } = useBoardWithTasks(selectedBoardId);
   const createTaskMutation = useCreateTaskMutation();
   const updateStatusMutation = useUpdateTaskStatusMutation();
-  const createSubtaskMutation = useCreateSubtaskMutation();
   const addAdminMutation = useAddAdminMutation();
   const addContributorMutation = useAddContributorMutation();
 
@@ -62,23 +59,6 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
     }
   };
 
-  const handleCreateSubtask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subtaskFormData.name.trim() || !selectedBoardId || !selectedTask) return;
-
-    try {
-      await createSubtaskMutation.mutateAsync({
-        boardId: selectedBoardId,
-        taskId: selectedTask.id,
-        name: subtaskFormData.name,
-        description: subtaskFormData.description,
-      });
-      setSubtaskFormData({ name: "", description: "" });
-      setShowCreateSubtaskModal(false);
-    } catch (error) {
-      console.error("Failed to create subtask:", error);
-    }
-  };
 
   const handleStatusChange = async (taskId: string, newStatus: TaskStatus) => {
     if (!selectedBoardId) return;
@@ -253,9 +233,9 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
                   task={task}
                   boardId={selectedBoardId}
                   onStatusChange={(newStatus) => handleStatusChange(task.id, newStatus)}
-                  onAddSubtask={() => {
+                  onViewDetail={() => {
                     setSelectedTask(task);
-                    setShowCreateSubtaskModal(true);
+                    setShowTaskDetail(true);
                   }}
                 />
               ))}
@@ -268,9 +248,9 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
                   task={task}
                   boardId={selectedBoardId}
                   onStatusChange={(newStatus) => handleStatusChange(task.id, newStatus)}
-                  onAddSubtask={() => {
+                  onViewDetail={() => {
                     setSelectedTask(task);
-                    setShowCreateSubtaskModal(true);
+                    setShowTaskDetail(true);
                   }}
                 />
               ))}
@@ -325,12 +305,12 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
         </form>
       </Modal>
 
-      {/* Create Subtask Modal */}
+      {/* Task Detail Modal */}
       <Modal
-        isOpen={showCreateSubtaskModal && !!selectedTask}
-        title={`Add Subtask to ${selectedTask?.name}`}
+        isOpen={showTaskDetail && !!selectedTask}
+        title={selectedTask?.name || "Task Details"}
         onClose={() => {
-          setShowCreateSubtaskModal(false);
+          setShowTaskDetail(false);
           setSelectedTask(null);
         }}
         footer={
@@ -338,39 +318,62 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
             <Button
               variant="outline"
               onClick={() => {
-                setShowCreateSubtaskModal(false);
+                setShowTaskDetail(false);
                 setSelectedTask(null);
               }}
             >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleCreateSubtask}
-              disabled={!subtaskFormData.name.trim() || createSubtaskMutation.isPending}
-            >
-              {createSubtaskMutation.isPending ? "Creating..." : "Create"}
+              Close
             </Button>
           </div>
         }
       >
-        <form onSubmit={handleCreateSubtask}>
-          <FormInput
-            label="Subtask Name"
-            placeholder="Enter subtask name"
-            value={subtaskFormData.name}
-            onChange={(e) => setSubtaskFormData({ ...subtaskFormData, name: e.target.value })}
-            required
-          />
-          <FormTextArea
-            label="Description"
-            placeholder="Enter subtask description"
-            value={subtaskFormData.description}
-            onChange={(e) =>
-              setSubtaskFormData({ ...subtaskFormData, description: e.target.value })
-            }
-          />
-        </form>
+        {selectedTask && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            <div>
+              <label style={{ fontWeight: "600", display: "block", marginBottom: "8px" }}>Status</label>
+              <select
+                value={selectedTask.status}
+                onChange={(e) => {
+                  const newStatus = parseInt(e.target.value, 10) as TaskStatus;
+                  handleStatusChange(selectedTask.id, newStatus);
+                }}
+                style={{
+                  width: "100%",
+                  padding: "8px 12px",
+                  borderRadius: "4px",
+                  background: "var(--bg-color)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-color)",
+                  cursor: "pointer",
+                }}
+              >
+                {Object.entries(TaskStatusLabels).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label style={{ fontWeight: "600", display: "block", marginBottom: "8px" }}>Description</label>
+              <p style={{ margin: "0", lineHeight: "1.5", color: "var(--text-secondary)" }}>
+                {selectedTask.description || "No description provided"}
+              </p>
+            </div>
+            <div>
+              <label style={{ fontWeight: "600", display: "block", marginBottom: "8px" }}>Due Date</label>
+              <p style={{ margin: "0", color: "var(--text-secondary)" }}>
+                <i className="fas fa-calendar"></i> {new Date(selectedTask.dueDate).toLocaleDateString()}
+              </p>
+            </div>
+            <div>
+              <label style={{ fontWeight: "600", display: "block", marginBottom: "8px" }}>Participants</label>
+              <p style={{ margin: "0", color: "var(--text-secondary)" }}>
+                {selectedTask.participants.length} participant{selectedTask.participants.length !== 1 ? "s" : ""}
+              </p>
+            </div>
+          </div>
+        )}
       </Modal>
 
       {/* Invite Member Modal */}
@@ -388,10 +391,10 @@ interface TaskGridCardProps {
   task: Task;
   boardId: string;
   onStatusChange: (status: TaskStatus) => void;
-  onAddSubtask: () => void;
+  onViewDetail: () => void;
 }
 
-const TaskGridCard: React.FC<TaskGridCardProps> = ({ task, boardId, onStatusChange, onAddSubtask }) => {
+const TaskGridCard: React.FC<TaskGridCardProps> = ({ task, boardId, onStatusChange, onViewDetail }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const deleteTaskMutation = useDeleteTaskMutation();
 
@@ -447,7 +450,7 @@ const TaskGridCard: React.FC<TaskGridCardProps> = ({ task, boardId, onStatusChan
               <i className="fas fa-clock"></i> Due: {new Date(task.dueDate).toLocaleDateString()}
             </div>
             <button
-              onClick={onAddSubtask}
+              onClick={onViewDetail}
               style={{
                 padding: "6px 12px",
                 fontSize: "0.85rem",
@@ -458,7 +461,7 @@ const TaskGridCard: React.FC<TaskGridCardProps> = ({ task, boardId, onStatusChan
                 cursor: "pointer",
               }}
             >
-              <i className="fas fa-check-square"></i> Subtasks
+              <i className="fas fa-expand"></i> View Details
             </button>
           </div>
         </div>
@@ -494,10 +497,10 @@ interface TaskListRowProps {
   task: Task;
   boardId: string;
   onStatusChange: (status: TaskStatus) => void;
-  onAddSubtask: () => void;
+  onViewDetail: () => void;
 }
 
-const TaskListRow: React.FC<TaskListRowProps> = ({ task, boardId, onStatusChange, onAddSubtask }) => {
+const TaskListRow: React.FC<TaskListRowProps> = ({ task, boardId, onStatusChange, onViewDetail }) => {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const deleteTaskMutation = useDeleteTaskMutation();
 
@@ -548,7 +551,7 @@ const TaskListRow: React.FC<TaskListRowProps> = ({ task, boardId, onStatusChange
             ))}
           </select>
           <button
-            onClick={onAddSubtask}
+            onClick={onViewDetail}
             style={{
               padding: "6px 12px",
               borderRadius: "4px",
@@ -557,8 +560,9 @@ const TaskListRow: React.FC<TaskListRowProps> = ({ task, boardId, onStatusChange
               color: "var(--text-secondary)",
               cursor: "pointer",
             }}
+            title="View task details"
           >
-            <i className="fas fa-ellipsis-h"></i>
+            <i className="fas fa-expand"></i>
           </button>
           <button
             onClick={(e) => {
