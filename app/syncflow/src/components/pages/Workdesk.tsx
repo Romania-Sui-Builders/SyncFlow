@@ -5,8 +5,11 @@ import {
   useUpdateTaskStatusMutation,
   useCreateSubtaskMutation,
   useDeleteTaskMutation,
+  useAddAdminMutation,
+  useAddContributorMutation,
 } from "../../hooks/useMutations";
 import { Modal, FormInput, FormTextArea } from "../common/Modal";
+import { InviteModal } from "../common/InviteModal";
 import { LoadingSpinner, ErrorMessage, EmptyState, Button, TaskStatusBadge } from "../common/Badges";
 import { Task, TaskStatus, TaskStatusLabels } from "../../types/index";
 
@@ -22,6 +25,7 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
   const [showCreateSubtaskModal, setShowCreateSubtaskModal] = useState(false);
+  const [showInviteModal, setShowInviteModal] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [taskFormData, setTaskFormData] = useState({ name: "", description: "", dueDate: "" });
   const [subtaskFormData, setSubtaskFormData] = useState({ name: "", description: "" });
@@ -30,6 +34,8 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
   const createTaskMutation = useCreateTaskMutation();
   const updateStatusMutation = useUpdateTaskStatusMutation();
   const createSubtaskMutation = useCreateSubtaskMutation();
+  const addAdminMutation = useAddAdminMutation();
+  const addContributorMutation = useAddContributorMutation();
 
   if (!selectedBoardId || !board) {
     return <EmptyState icon="fas fa-folder-open" message="Select a project to view tasks" />;
@@ -84,6 +90,20 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
       });
     } catch (error) {
       console.error("Failed to update task status:", error);
+    }
+  };
+
+  const handleInvite = async (address: string, role: "contributor" | "admin") => {
+    if (!selectedBoardId) return;
+    try {
+      if (role === "admin") {
+        await addAdminMutation.mutateAsync({ boardId: selectedBoardId, userAddress: address });
+      } else {
+        await addContributorMutation.mutateAsync({ boardId: selectedBoardId, userAddress: address });
+      }
+      setShowInviteModal(false);
+    } catch (error) {
+      console.error("Failed to invite user:", error);
     }
   };
 
@@ -182,7 +202,10 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
               >
                 <i className="fas fa-plus"></i> New Task
               </button>
-              <button className="project-btn secondary">
+              <button
+                className="project-btn secondary"
+                onClick={() => setShowInviteModal(true)}
+              >
                 <i className="fas fa-user-plus"></i> Add Member
               </button>
               <button className="project-btn secondary">
@@ -349,6 +372,14 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
           />
         </form>
       </Modal>
+
+      {/* Invite Member Modal */}
+      <InviteModal
+        isOpen={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        onInvite={handleInvite}
+        isLoading={addAdminMutation.isPending || addContributorMutation.isPending}
+      />
     </div>
   );
 };

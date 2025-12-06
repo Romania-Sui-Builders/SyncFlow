@@ -1,5 +1,5 @@
 import React from "react";
-import { ConnectButton, useCurrentAccount } from "@mysten/dapp-kit";
+import { ConnectButton } from "@mysten/dapp-kit";
 
 export interface HeaderProps {
   activeTab: string;
@@ -16,16 +16,11 @@ export const Header: React.FC<HeaderProps> = ({
   onChatClick,
   notificationCount = 0,
 }) => {
-  const currentAccount = useCurrentAccount();
-
   const tabs = [
     { id: "dashboard", label: "Project Dashboard" },
     { id: "workdesk", label: "Project Work-desk" },
     { id: "chatroom", label: "Project Chat-room" },
   ];
-
-  const accountName = currentAccount?.address?.slice(0, 6) || "User";
-  const accountInitial = accountName.charAt(0).toUpperCase();
 
   return (
     <>
@@ -62,10 +57,6 @@ export const Header: React.FC<HeaderProps> = ({
             tabIndex={0}
           >
             <i className="fas fa-comments"></i>
-          </div>
-          <div className="account-section" title="Wallet">
-            <div className="account-name">{accountName}</div>
-            <div className="account-icon">{accountInitial}</div>
           </div>
           <div className="wallet-connect">
             <ConnectButton />

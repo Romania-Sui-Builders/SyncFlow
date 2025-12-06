@@ -35,11 +35,11 @@ body.dark-mode {
 }
 
 body.light-mode {
-    --bg-color: var(--light-bg);
-    --card-color: var(--light-card);
-    --text-color: var(--light-text);
-    --text-secondary: var(--light-text-secondary);
-    --border-color: #ddd;
+    --bg-color: #FFFFFF;
+    --card-color: #F5F5F5;
+    --text-color: #1A1A1A;
+    --text-secondary: #555555;
+    --border-color: #E0E0E0;
 }
 
 /* Base styles */
@@ -1138,6 +1138,7 @@ html, body, #root {
         padding: 16px;
     }
     
+    
     .header-left, .header-center, .header-right {
         width: 100%;
         justify-content: center;
@@ -1159,3 +1160,93 @@ html, body, #root {
         max-width: 85%;
     }
 }
+
+/* Light mode specific overrides */
+body.light-mode {
+    background-color: #FFFFFF;
+}
+
+body.light-mode .header {
+    background-color: #F5F5F5;
+    border-bottom: 2px solid #E0E0E0;
+}
+
+body.light-mode .header-icon {
+    color: #666666;
+}
+
+body.light-mode .header-icon:hover {
+    color: #FF8C00;
+}
+
+body.light-mode .logo span {
+    color: #1A1A1A;
+}
+
+body.light-mode .tabs {
+    background-color: #F5F5F5;
+    border-bottom: 2px solid #E0E0E0;
+}
+
+body.light-mode .tab {
+    color: #666666;
+}
+
+body.light-mode .tab.active {
+    color: #FF8C00;
+}
+
+body.light-mode .project-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .task-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+}
+
+body.light-mode .task-row {
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+}
+
+body.light-mode .project-title,
+body.light-mode .task-title {
+    color: #1A1A1A;
+}
+
+body.light-mode .project-description {
+    color: #555555;
+}
+
+body.light-mode input,
+body.light-mode textarea,
+body.light-mode select {
+    background-color: #FFFFFF;
+    color: #1A1A1A;
+    border: 1px solid #E0E0E0;
+}
+
+body.light-mode input:focus,
+body.light-mode textarea:focus,
+body.light-mode select:focus {
+    border-color: #FF8C00;
+    box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.1);
+}
+
+body.light-mode .button {
+    border: 1px solid #E0E0E0;
+}
+
+body.light-mode .modal-overlay {
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+body.light-mode .modal {
+    background-color: #FFFFFF;
+    border: 1px solid #E0E0E0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+

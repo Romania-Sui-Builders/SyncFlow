@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { useBoardTasks } from "../../hooks/useBoard";
-import { useCreateBoardMutation, useDeleteBoardMutation } from "../../hooks/useMutations";
+import { useCreateBoardMutation, useDeleteBoardMutation, useAddAdminMutation, useAddContributorMutation } from "../../hooks/useMutations.ts";
 import { Modal, FormInput, FormTextArea } from "../common/Modal";
 import { LoadingSpinner, ErrorMessage, EmptyState, Button } from "../common/Badges";
+import { InviteModal } from "../common/InviteModal";
 import { Board } from "../../types/index";
 
 interface DashboardProps {
@@ -121,7 +122,10 @@ interface ProjectCardProps {
 const ProjectCard: React.FC<ProjectCardProps> = ({ board, onClick }) => {
   const { data: tasks } = useBoardTasks(board.id);
   const deleteBoardMutation = useDeleteBoardMutation();
+  const addAdminMutation = useAddAdminMutation();
+  const addContributorMutation = useAddContributorMutation();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showInviteModal, setShowInviteModal] = useState(false);
 
   const handleDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -130,6 +134,19 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ board, onClick }) => {
       setShowDeleteConfirm(false);
     } catch (error) {
       console.error("Failed to delete board:", error);
+    }
+  };
+
+  const handleInvite = async (address: string, role: "contributor" | "admin") => {
+    try {
+      if (role === "admin") {
+        await addAdminMutation.mutateAsync({ boardId: board.id, userAddress: address });
+      } else {
+        await addContributorMutation.mutateAsync({ boardId: board.id, userAddress: address });
+      }
+      setShowInviteModal(false);
+    } catch (error) {
+      console.error("Failed to invite user:", error);
     }
   };
 
@@ -145,24 +162,44 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ board, onClick }) => {
             <div className="project-title">{board.name}</div>
             <div className="project-description">{board.description}</div>
           </div>
-          <button
-            className="project-delete-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowDeleteConfirm(true);
-            }}
-            title="Delete project"
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--dark-text-secondary)",
-              cursor: "pointer",
-              fontSize: "1.2rem",
-              padding: "4px 8px",
-            }}
-          >
-            <i className="fas fa-trash"></i>
-          </button>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button
+              className="project-invite-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowInviteModal(true);
+              }}
+              title="Invite user"
+              style={{
+                background: "none",
+                border: "none",
+                color: "var(--dark-text-secondary)",
+                cursor: "pointer",
+                fontSize: "1.2rem",
+                padding: "4px 8px",
+              }}
+            >
+              <i className="fas fa-user-plus"></i>
+            </button>
+            <button
+              className="project-delete-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDeleteConfirm(true);
+              }}
+              title="Delete project"
+              style={{
+                background: "none",
+                border: "none",
+                color: "var(--dark-text-secondary)",
+                cursor: "pointer",
+                fontSize: "1.2rem",
+                padding: "4px 8px",
+              }}
+            >
+              <i className="fas fa-trash"></i>
+            </button>
+          </div>
         </div>
         <div className="project-members">
           <i className="fas fa-tasks"></i>
@@ -199,6 +236,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ board, onClick }) => {
       >
         <p>Are you sure you want to delete "{board.name}"? This action cannot be undone.</p>
       </Modal>
+
+      {/* Invite Modal */}
+      <InviteModal
+        isOpen={showInviteModal}
+        onClose={() => setShowInviteModal(false)}
+        onInvite={handleInvite}
+        isLoading={addAdminMutation.isPending || addContributorMutation.isPending}
+      />
     </>
   );
 };
