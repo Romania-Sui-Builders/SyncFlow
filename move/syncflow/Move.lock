@@ -57,6 +57,6 @@ published-version = "1"
 
 [env.testnet]
 chain-id = "4c78adac"
-original-published-id = "0xcc1e808e81553da5916b9df7cde6cb61857a622e19201bea393d76a713d75739"
-latest-published-id = "0xcc1e808e81553da5916b9df7cde6cb61857a622e19201bea393d76a713d75739"
+original-published-id = "0xa8432da223503968a2c93317ca027aa49c222eeca2ea5cd56fb37a4139fe1452"
+latest-published-id = "0xa8432da223503968a2c93317ca027aa49c222eeca2ea5cd56fb37a4139fe1452"
 published-version = "1"

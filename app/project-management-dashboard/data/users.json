@@ -1,0 +1,14 @@
+{
+    "users": [
+        {
+            "id": 1,
+            "username": "admin",
+            "password": "admin123",
+            "name": "Admin User",
+            "email": "admin@example.com",
+            "role": "admin",
+            "created_at": 1672531200
+        }
+    ],
+    "last_id": 1
+}

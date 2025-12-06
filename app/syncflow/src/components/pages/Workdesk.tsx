@@ -1,0 +1,576 @@
+import React, { useState } from "react";
+import { useBoardWithTasks } from "../../hooks/useBoard";
+import {
+  useCreateTaskMutation,
+  useUpdateTaskStatusMutation,
+  useCreateSubtaskMutation,
+  useDeleteTaskMutation,
+} from "../../hooks/useMutations";
+import { Modal, FormInput, FormTextArea } from "../common/Modal";
+import { LoadingSpinner, ErrorMessage, EmptyState, Button, TaskStatusBadge } from "../common/Badges";
+import { Task, TaskStatus, TaskStatusLabels } from "../../types/index";
+
+interface WorkdeskProps {
+  selectedBoardId: string | null;
+  onBackToDashboard: () => void;
+}
+
+export const Workdesk: React.FC<WorkdeskProps> = ({
+  selectedBoardId,
+  onBackToDashboard,
+}) => {
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
+  const [showCreateSubtaskModal, setShowCreateSubtaskModal] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [taskFormData, setTaskFormData] = useState({ name: "", description: "", dueDate: "" });
+  const [subtaskFormData, setSubtaskFormData] = useState({ name: "", description: "" });
+
+  const { board, tasks, isLoading, error } = useBoardWithTasks(selectedBoardId);
+  const createTaskMutation = useCreateTaskMutation();
+  const updateStatusMutation = useUpdateTaskStatusMutation();
+  const createSubtaskMutation = useCreateSubtaskMutation();
+
+  if (!selectedBoardId || !board) {
+    return <EmptyState icon="fas fa-folder-open" message="Select a project to view tasks" />;
+  }
+
+  if (isLoading) return <LoadingSpinner />;
+  if (error) return <ErrorMessage message={`Error loading tasks: ${error.message}`} />;
+
+  const handleCreateTask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!taskFormData.name.trim() || !selectedBoardId) return;
+
+    try {
+      await createTaskMutation.mutateAsync({
+        boardId: selectedBoardId,
+        name: taskFormData.name,
+        description: taskFormData.description,
+        dueDate: taskFormData.dueDate ? new Date(taskFormData.dueDate).getTime() : undefined,
+      });
+      setTaskFormData({ name: "", description: "", dueDate: "" });
+      setShowCreateTaskModal(false);
+    } catch (error) {
+      console.error("Failed to create task:", error);
+    }
+  };
+
+  const handleCreateSubtask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!subtaskFormData.name.trim() || !selectedBoardId || !selectedTask) return;
+
+    try {
+      await createSubtaskMutation.mutateAsync({
+        boardId: selectedBoardId,
+        taskId: selectedTask.id,
+        name: subtaskFormData.name,
+        description: subtaskFormData.description,
+      });
+      setSubtaskFormData({ name: "", description: "" });
+      setShowCreateSubtaskModal(false);
+    } catch (error) {
+      console.error("Failed to create subtask:", error);
+    }
+  };
+
+  const handleStatusChange = async (taskId: string, newStatus: TaskStatus) => {
+    if (!selectedBoardId) return;
+    try {
+      await updateStatusMutation.mutateAsync({
+        boardId: selectedBoardId,
+        taskId,
+        newStatus,
+      });
+    } catch (error) {
+      console.error("Failed to update task status:", error);
+    }
+  };
+
+  const completedCount = tasks.filter((t) => t.status === 3).length;
+  const completionPercentage = tasks.length > 0 ? (completedCount / tasks.length) * 100 : 0;
+
+  return (
+    <div>
+      {/* Project Header */}
+      <div className="project-header">
+        <h1 className="project-name">{board.name}</h1>
+        <button className="back-to-dashboard" onClick={onBackToDashboard}>
+          <i className="fas fa-arrow-left"></i> Back to Dashboard
+        </button>
+      </div>
+
+      {/* Project Controls */}
+      <div className="project-controls">
+        <div className="controls-grid">
+          {/* Tasks Summary */}
+          <div className="control-section">
+            <div className="section-title">
+              <i className="fas fa-tasks"></i> Tasks Summary
+            </div>
+            <ul className="tasks-list">
+              <li className="task-item">
+                <span className="task-name">Total Tasks</span>
+                <span className="task-status status-new">{tasks.length}</span>
+              </li>
+              <li className="task-item">
+                <span className="task-name">Completed</span>
+                <span className="task-status status-complete">{completedCount}</span>
+              </li>
+              <li className="task-item">
+                <span className="task-name">In Progress</span>
+                <span className="task-status status-in-progress">
+                  {tasks.filter((t) => t.status === 1).length}
+                </span>
+              </li>
+              <li className="task-item">
+                <span className="task-name">In Review</span>
+                <span className="task-status status-review">
+                  {tasks.filter((t) => t.status === 2).length}
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Completion Progress */}
+          <div className="control-section">
+            <div className="section-title">
+              <i className="fas fa-chart-bar"></i> Completion
+            </div>
+            <div className="water-tank">
+              <div className="tank-container">
+                <div className="tank-fill" style={{ height: `${completionPercentage}%` }}></div>
+              </div>
+              <div className="tank-percentage">{Math.round(completionPercentage)}%</div>
+            </div>
+          </div>
+
+          {/* Status Distribution */}
+          <div className="control-section">
+            <div className="section-title">
+              <i className="fas fa-info-circle"></i> Status Overview
+            </div>
+            <ul className="tasks-list">
+              <li className="task-item">
+                <span className="task-name">To Do</span>
+                <span>{tasks.filter((t) => t.status === 0).length}</span>
+              </li>
+              <li className="task-item">
+                <span className="task-name">In Progress</span>
+                <span>{tasks.filter((t) => t.status === 1).length}</span>
+              </li>
+              <li className="task-item">
+                <span className="task-name">In Review</span>
+                <span>{tasks.filter((t) => t.status === 2).length}</span>
+              </li>
+              <li className="task-item">
+                <span className="task-name">Done</span>
+                <span>{tasks.filter((t) => t.status === 3).length}</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Quick Actions */}
+          <div className="control-section">
+            <div className="section-title">
+              <i className="fas fa-bolt"></i> Quick Actions
+            </div>
+            <div className="project-buttons">
+              <button
+                className="project-btn"
+                onClick={() => setShowCreateTaskModal(true)}
+              >
+                <i className="fas fa-plus"></i> New Task
+              </button>
+              <button className="project-btn secondary">
+                <i className="fas fa-user-plus"></i> Add Member
+              </button>
+              <button className="project-btn secondary">
+                <i className="fas fa-cog"></i> Settings
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Task Board */}
+      <div className="task-board">
+        <div className="task-board-header">
+          <h2 className="board-title">Tasks</h2>
+          <div className="board-controls">
+            <button
+              className={`view-toggle ${viewMode === "grid" ? "active" : ""}`}
+              onClick={() => setViewMode("grid")}
+            >
+              <i className="fas fa-th"></i> Grid
+            </button>
+            <button
+              className={`view-toggle ${viewMode === "list" ? "active" : ""}`}
+              onClick={() => setViewMode("list")}
+            >
+              <i className="fas fa-list"></i> List
+            </button>
+            <button className="filter-btn">
+              <i className="fas fa-filter"></i> Filter
+            </button>
+            <button className="deadline-reminder">
+              <i className="fas fa-bell"></i> Reminders
+            </button>
+          </div>
+        </div>
+
+        <div className="tasks-container">
+          {tasks.length === 0 ? (
+            <EmptyState icon="fas fa-tasks" message="No tasks yet. Create one to get started!" />
+          ) : viewMode === "grid" ? (
+            <div className="tasks-grid-view">
+              {tasks.map((task) => (
+                <TaskGridCard
+                  key={task.id}
+                  task={task}
+                  boardId={selectedBoardId}
+                  onStatusChange={(newStatus) => handleStatusChange(task.id, newStatus)}
+                  onAddSubtask={() => {
+                    setSelectedTask(task);
+                    setShowCreateSubtaskModal(true);
+                  }}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="tasks-list-view">
+              {tasks.map((task) => (
+                <TaskListRow
+                  key={task.id}
+                  task={task}
+                  boardId={selectedBoardId}
+                  onStatusChange={(newStatus) => handleStatusChange(task.id, newStatus)}
+                  onAddSubtask={() => {
+                    setSelectedTask(task);
+                    setShowCreateSubtaskModal(true);
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Create Task Modal */}
+      <Modal
+        isOpen={showCreateTaskModal}
+        title="Create New Task"
+        onClose={() => setShowCreateTaskModal(false)}
+        footer={
+          <div style={{ display: "flex", gap: "12px" }}>
+            <Button
+              variant="outline"
+              onClick={() => setShowCreateTaskModal(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleCreateTask}
+              disabled={!taskFormData.name.trim() || createTaskMutation.isPending}
+            >
+              {createTaskMutation.isPending ? "Creating..." : "Create"}
+            </Button>
+          </div>
+        }
+      >
+        <form onSubmit={handleCreateTask}>
+          <FormInput
+            label="Task Name"
+            placeholder="Enter task name"
+            value={taskFormData.name}
+            onChange={(e) => setTaskFormData({ ...taskFormData, name: e.target.value })}
+            required
+          />
+          <FormTextArea
+            label="Description"
+            placeholder="Enter task description"
+            value={taskFormData.description}
+            onChange={(e) => setTaskFormData({ ...taskFormData, description: e.target.value })}
+          />
+          <FormInput
+            type="datetime-local"
+            label="Due Date"
+            value={taskFormData.dueDate}
+            onChange={(e) => setTaskFormData({ ...taskFormData, dueDate: e.target.value })}
+          />
+        </form>
+      </Modal>
+
+      {/* Create Subtask Modal */}
+      <Modal
+        isOpen={showCreateSubtaskModal && !!selectedTask}
+        title={`Add Subtask to ${selectedTask?.name}`}
+        onClose={() => {
+          setShowCreateSubtaskModal(false);
+          setSelectedTask(null);
+        }}
+        footer={
+          <div style={{ display: "flex", gap: "12px" }}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowCreateSubtaskModal(false);
+                setSelectedTask(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleCreateSubtask}
+              disabled={!subtaskFormData.name.trim() || createSubtaskMutation.isPending}
+            >
+              {createSubtaskMutation.isPending ? "Creating..." : "Create"}
+            </Button>
+          </div>
+        }
+      >
+        <form onSubmit={handleCreateSubtask}>
+          <FormInput
+            label="Subtask Name"
+            placeholder="Enter subtask name"
+            value={subtaskFormData.name}
+            onChange={(e) => setSubtaskFormData({ ...subtaskFormData, name: e.target.value })}
+            required
+          />
+          <FormTextArea
+            label="Description"
+            placeholder="Enter subtask description"
+            value={subtaskFormData.description}
+            onChange={(e) =>
+              setSubtaskFormData({ ...subtaskFormData, description: e.target.value })
+            }
+          />
+        </form>
+      </Modal>
+    </div>
+  );
+};
+
+interface TaskGridCardProps {
+  task: Task;
+  boardId: string;
+  onStatusChange: (status: TaskStatus) => void;
+  onAddSubtask: () => void;
+}
+
+const TaskGridCard: React.FC<TaskGridCardProps> = ({ task, boardId, onStatusChange, onAddSubtask }) => {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteTaskMutation = useDeleteTaskMutation();
+
+  const handleDelete = async () => {
+    try {
+      await deleteTaskMutation.mutateAsync({ boardId, taskId: task.id });
+      setShowDeleteConfirm(false);
+    } catch (error) {
+      console.error("Failed to delete task:", error);
+    }
+  };
+
+  return (
+    <>
+      <div className="tasks-grid-view" style={{ display: "block" }}>
+        <div className="task-card">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div style={{ flex: 1 }}>
+              <div className="task-title">{task.name}</div>
+              <select
+                className="task-status"
+                value={task.status}
+                onChange={(e) => onStatusChange(parseInt(e.target.value, 10) as TaskStatus)}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {Object.entries(TaskStatusLabels).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDeleteConfirm(true);
+              }}
+              style={{
+                background: "none",
+                border: "none",
+                color: "var(--dark-text-secondary)",
+                cursor: "pointer",
+                fontSize: "1rem",
+                padding: "4px 8px",
+              }}
+              title="Delete task"
+            >
+              <i className="fas fa-trash"></i>
+            </button>
+          </div>
+          <div>
+            <div className="task-due" style={{ fontSize: "0.9rem", marginBottom: "12px" }}>
+              <i className="fas fa-clock"></i> Due: {new Date(task.dueDate).toLocaleDateString()}
+            </div>
+            <button
+              onClick={onAddSubtask}
+              style={{
+                padding: "6px 12px",
+                fontSize: "0.85rem",
+                borderRadius: "4px",
+                background: "rgba(255, 140, 0, 0.1)",
+                border: "1px solid var(--primary-color)",
+                color: "var(--primary-color)",
+                cursor: "pointer",
+              }}
+            >
+              <i className="fas fa-check-square"></i> Subtasks
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={showDeleteConfirm}
+        title="Delete Task"
+        onClose={() => setShowDeleteConfirm(false)}
+        footer={
+          <div style={{ display: "flex", gap: "12px" }}>
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleDelete}
+              disabled={deleteTaskMutation.isPending}
+              style={{ background: "#e74c3c" }}
+            >
+              {deleteTaskMutation.isPending ? "Deleting..." : "Delete"}
+            </Button>
+          </div>
+        }
+      >
+        <p>Are you sure you want to delete "{task.name}"? This action cannot be undone.</p>
+      </Modal>
+    </>
+  );
+};
+
+interface TaskListRowProps {
+  task: Task;
+  boardId: string;
+  onStatusChange: (status: TaskStatus) => void;
+  onAddSubtask: () => void;
+}
+
+const TaskListRow: React.FC<TaskListRowProps> = ({ task, boardId, onStatusChange, onAddSubtask }) => {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const deleteTaskMutation = useDeleteTaskMutation();
+
+  const handleDelete = async () => {
+    try {
+      await deleteTaskMutation.mutateAsync({ boardId, taskId: task.id });
+      setShowDeleteConfirm(false);
+    } catch (error) {
+      console.error("Failed to delete task:", error);
+    }
+  };
+
+  return (
+    <>
+      <div className="task-row">
+        <div className="task-info">
+          <div className="task-title">{task.name}</div>
+          <div className="task-details">
+            <span>
+              <i className="fas fa-user"></i> {task.participants.length} participant
+              {task.participants.length !== 1 ? "s" : ""}
+            </span>
+            <span>
+              <i className="fas fa-calendar"></i>{" "}
+              {new Date(task.dueDate).toLocaleDateString()}
+            </span>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+          <TaskStatusBadge status={task.status} />
+          <select
+            value={task.status}
+            onChange={(e) => onStatusChange(parseInt(e.target.value, 10) as TaskStatus)}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              padding: "6px 12px",
+              borderRadius: "4px",
+              background: "var(--bg-color)",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-color)",
+              cursor: "pointer",
+            }}
+          >
+            {Object.entries(TaskStatusLabels).map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={onAddSubtask}
+            style={{
+              padding: "6px 12px",
+              borderRadius: "4px",
+              background: "transparent",
+              border: "none",
+              color: "var(--text-secondary)",
+              cursor: "pointer",
+            }}
+          >
+            <i className="fas fa-ellipsis-h"></i>
+          </button>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowDeleteConfirm(true);
+            }}
+            style={{
+              background: "none",
+              border: "none",
+              color: "var(--dark-text-secondary)",
+              cursor: "pointer",
+              fontSize: "1rem",
+              padding: "4px 8px",
+            }}
+            title="Delete task"
+          >
+            <i className="fas fa-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={showDeleteConfirm}
+        title="Delete Task"
+        onClose={() => setShowDeleteConfirm(false)}
+        footer={
+          <div style={{ display: "flex", gap: "12px" }}>
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleDelete}
+              disabled={deleteTaskMutation.isPending}
+              style={{ background: "#e74c3c" }}
+            >
+              {deleteTaskMutation.isPending ? "Deleting..." : "Delete"}
+            </Button>
+          </div>
+        }
+      >
+        <p>Are you sure you want to delete "{task.name}"? This action cannot be undone.</p>
+      </Modal>
+    </>
+  );
+};

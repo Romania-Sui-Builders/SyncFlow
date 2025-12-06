@@ -1,0 +1,16 @@
+{
+    "projects": [
+        {
+            "id": 1,
+            "name": "Website Redesign Project",
+            "description": "Redesign company website",
+            "deadline": "2023-12-15",
+            "created_by": 1,
+            "created_at": 1672531200,
+            "status": "active",
+            "members": 3,
+            "completion": 65
+        }
+    ],
+    "last_id": 1
+}

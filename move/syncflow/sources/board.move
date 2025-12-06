@@ -78,6 +78,12 @@ module syncflow::board {
         timestamp: u64,
     }
 
+    public struct BoardDeleted has copy, drop {
+        board_id: ID,
+        owner: address,
+        timestamp: u64,
+    }
+
     // Create a new board
     public entry fun create_board(
         name: String,
@@ -279,6 +285,42 @@ module syncflow::board {
             task_id,
             timestamp: board.updated_at,
         });
+    }
+
+    // Delete board (owner only)
+    public entry fun delete_board(
+        board: Board,
+        clock: &Clock,
+        ctx: &mut TxContext
+    ) {
+        let sender = ctx.sender();
+        assert!(board.owner == sender, ENotAdmin);
+
+        let board_id = object::id(&board);
+
+        event::emit(BoardDeleted {
+            board_id,
+            owner: board.owner,
+            timestamp: clock::timestamp_ms(clock),
+        });
+
+        // Destroy the board
+        let Board {
+            id,
+            name: _,
+            description: _,
+            owner: _,
+            admins,
+            contributors,
+            task_ids: _,
+            created_at: _,
+            updated_at: _,
+        } = board;
+
+        object::delete(id);
+        // Destroy empty tables
+        sui::table::drop(admins);
+        sui::table::drop(contributors);
     }
 
     // Check if user is an admin

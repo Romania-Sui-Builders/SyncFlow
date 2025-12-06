@@ -1,0 +1,14 @@
+{
+    "notifications": [
+        {
+            "id": 1,
+            "user_id": 1,
+            "title": "Welcome to ProjectFlow",
+            "description": "Your account has been created",
+            "type": "info",
+            "timestamp": 1672531200,
+            "read": false
+        }
+    ],
+    "last_id": 1
+}
