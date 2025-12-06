@@ -46,3 +46,17 @@ dependencies = [
 compiler-version = "1.59.1"
 edition = "2024.beta"
 flavor = "sui"
+
+[env]
+
+[env.local]
+chain-id = "8cdf34ba"
+original-published-id = "0xe6c28307b09a478485645230df0f6e7dcb609a459653224848cd464d305d558e"
+latest-published-id = "0xe6c28307b09a478485645230df0f6e7dcb609a459653224848cd464d305d558e"
+published-version = "1"
+
+[env.testnet]
+chain-id = "4c78adac"
+original-published-id = "0xcc1e808e81553da5916b9df7cde6cb61857a622e19201bea393d76a713d75739"
+latest-published-id = "0xcc1e808e81553da5916b9df7cde6cb61857a622e19201bea393d76a713d75739"
+published-version = "1"

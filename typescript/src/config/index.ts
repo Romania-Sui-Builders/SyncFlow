@@ -5,7 +5,7 @@
 
 // ============ NETWORK CONFIGURATION ============
 
-export type Network = "devnet" | "testnet" | "mainnet";
+export type Network = "localnet" | "devnet" | "testnet" | "mainnet";
 
 export interface NetworkConfig {
   name: Network;
@@ -13,6 +13,10 @@ export interface NetworkConfig {
 }
 
 const NETWORKS: Record<Network, NetworkConfig> = {
+  localnet: {
+    name: "localnet",
+    rpcUrl: "http://127.0.0.1:9000",
+  },
   devnet: {
     name: "devnet",
     rpcUrl: "https://fullnode.devnet.sui.io:443",
@@ -35,8 +39,8 @@ export interface SyncFlowConfig {
 }
 
 export const DEFAULT_SYNCFLOW_CONFIG: SyncFlowConfig = {
-  network: (process.env.REACT_APP_NETWORK as Network) || "testnet",
-  packageId: process.env.REACT_APP_PACKAGE_ID || "0x0",
+  network: "testnet",
+  packageId: "0xcc1e808e81553da5916b9df7cde6cb61857a622e19201bea393d76a713d75739",
 };
 
 // ============ MODULE NAMES ============
