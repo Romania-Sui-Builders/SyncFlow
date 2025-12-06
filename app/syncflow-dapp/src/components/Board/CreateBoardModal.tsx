@@ -24,15 +24,19 @@ export function CreateBoardModal({ onSuccess }: CreateBoardModalProps) {
         description: description.trim(),
       });
       
-      console.log("✓ Board created on-chain! Refresh the page to see it.");
+      console.log("✓ Board created on-chain!");
       
       setName("");
       setDescription("");
       setOpen(false);
       onSuccess?.();
       
-      // Auto-refresh after 2 seconds to load the new board
-      setTimeout(() => window.location.reload(), 2000);
+      // Wait a bit for the blockchain to confirm, then navigate to the board
+      setTimeout(() => {
+        // Reload to get the board from blockchain, then navigate
+        window.location.href = "/";
+        // After reload, user can click on their new board
+      }, 2000);
     } catch (error) {
       console.error("Failed to create board:", error);
     }
