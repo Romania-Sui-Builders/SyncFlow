@@ -12,3 +12,4 @@ cmds = ["cd app/syncflow && npm run build"]
 
 [start]
 cmd = "cd app/syncflow && npm run preview -- --host 0.0.0.0 --port ${PORT}"
+
