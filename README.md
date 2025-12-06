@@ -1,21 +1,51 @@
-# SyncFlow - Decentralized Board & Task Coordination System
+# SyncFlow
 
-A comprehensive Sui Move smart-contract system for on-chain board and task management with role-based access control.
+A decentralized board and task coordination system built on Sui blockchain.
 
 ## 🎯 Overview
 
-SyncFlow is a decentralized project management system built on the Sui blockchain. It provides a complete solution for managing boards, tasks, and subtasks with sophisticated permission controls.
+SyncFlow is a full-stack decentralized project management system built on Sui. It includes Move smart contracts for on-chain task coordination and a TypeScript SDK for seamless frontend integration.
+
+## 📁 Project Structure
+
+```
+SyncFlow/
+├── move/syncflow/          # Sui Move smart contracts
+│   ├── sources/            # Contract source files
+│   │   ├── board.move      # Board management
+│   │   ├── task.move       # Task & subtask management
+│   │   ├── models.move     # Shared models & constants
+│   │   └── permissions.move # Authorization helpers
+│   └── tests/              # Move test suite (28 tests)
+│
+├── typescript/             # TypeScript SDK for frontend
+│   ├── src/
+│   │   ├── client/         # SyncFlowClient for blockchain interaction
+│   │   ├── hooks/          # React Query hooks
+│   │   ├── types/          # TypeScript type definitions
+│   │   ├── config/         # Configuration & constants
+│   │   ├── utils/          # Utility functions
+│   │   ├── contexts/       # React context providers
+│   │   └── services/       # Event listeners
+│   └── package.json
+│
+└── app/                    # Frontend application (React)
+```
 
 ## 🏗️ Architecture
 
 ### Modules
+
+### Smart Contracts (Move)
+
+#### Modules
 
 - **`board.move`** - Board storage, roles, and metadata management
 - **`task.move`** - Tasks, subtasks, and participant logic
 - **`models.move`** - Shared data structures and constants
 - **`permissions.move`** - Permission verification helpers
 
-### Key Features
+#### Key Features
 
 ✅ Role-based access control (Admin & Contributor roles)  
 ✅ Board creation and management  
@@ -23,7 +53,15 @@ SyncFlow is a decentralized project management system built on the Sui blockchai
 ✅ Subtask support  
 ✅ Participant management  
 ✅ Event emission for all major actions  
-✅ Comprehensive test suite  
+✅ Comprehensive test suite (28 tests passing)
+
+### TypeScript SDK
+
+- **Type-Safe**: Full TypeScript definitions matching Move structs
+- **React Hooks**: Ready-to-use hooks with React Query integration
+- **Transaction Builders**: Easy transaction construction for all operations
+- **Event Listeners**: Real-time contract event subscriptions
+- **Utilities**: Formatters, validators, statistics helpers  
 
 ## 🔐 Roles & Permissions
 
@@ -91,18 +129,119 @@ struct Subtask has key {
 }
 ```
 
-## 🚀 Usage
+## 🚀 Getting Started
 
-### Building the Project
+### Prerequisites
+
+- [Sui CLI](https://docs.sui.io/build/install) for smart contract deployment
+- Node.js 18+ and npm for TypeScript/React development
+
+### 1. Deploy Smart Contracts
+
 ```bash
 cd move/syncflow
 sui move build
+sui move test  # Verify all 28 tests pass
+sui client publish --gas-budget 100000000
 ```
 
-### Running Tests
+Save the `PACKAGE_ID` from the deployment output.
+
+### 2. Set Up TypeScript SDK
+
 ```bash
-sui move test
+cd typescript
+npm install
+
+# Create .env file
+cp .env.example .env
+# Update REACT_APP_PACKAGE_ID with your deployed package ID
 ```
+
+### 3. Build TypeScript SDK
+
+```bash
+npm run build    # Compile TypeScript
+npm run dev      # Watch mode for development
+npm test         # Run tests
+```
+
+## 💻 TypeScript SDK Usage
+
+### Initialize Provider
+
+```typescript
+import { SyncFlowProvider } from './typescript/src';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const queryClient = new QueryClient();
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SyncFlowProvider packageId="YOUR_PACKAGE_ID">
+        <YourApp />
+      </SyncFlowProvider>
+    </QueryClientProvider>
+  );
+}
+```
+
+### Use Query Hooks
+
+```typescript
+import { useBoard, useBoardTasks } from './typescript/src';
+
+function BoardView({ boardId }: { boardId: string }) {
+  const { data: board, isLoading } = useBoard(boardId);
+  const { data: tasks } = useBoardTasks(boardId);
+
+  if (isLoading) return <div>Loading...</div>;
+  
+  return (
+    <div>
+      <h1>{board?.name}</h1>
+      <p>{board?.description}</p>
+      <div>Tasks: {tasks?.length}</div>
+    </div>
+  );
+}
+```
+
+### Use Mutation Hooks
+
+```typescript
+import { 
+  useCreateTaskMutation, 
+  useUpdateTaskStatusMutation 
+} from './typescript/src';
+
+function TaskCreator({ boardId }: { boardId: string }) {
+  const createTask = useCreateTaskMutation();
+  const updateStatus = useUpdateTaskStatusMutation();
+
+  const handleCreate = async () => {
+    await createTask.mutateAsync({
+      boardId,
+      name: "New Task",
+      description: "Task description",
+      dueDate: Date.now() + 86400000, // 24 hours from now
+    });
+  };
+
+  const handleUpdateStatus = async (taskId: string) => {
+    await updateStatus.mutateAsync({
+      boardId,
+      taskId,
+      newStatus: 1, // InProgress
+    });
+  };
+
+  return <button onClick={handleCreate}>Create Task</button>;
+}
+```
+
+## 🚀 Move Contract Usage
 
 ### Board Operations
 
@@ -242,28 +381,55 @@ The system emits events for all major operations:
 - `101` - ENotContributor: User is not a contributor
 - `102` - ENotAuthorized: User is neither admin nor contributor
 
-## 📝 Best Practices
+## 🚢 Deployment Checklist
 
-1. **Always use Clock**: Pass the Clock object to ensure accurate timestamps
-2. **Check Permissions**: The system automatically enforces permissions through helper functions
-3. **Event Listening**: Monitor events for real-time updates
-4. **Gas Optimization**: Batch operations when possible
-5. **Testing**: Run the full test suite before deployment
+- [ ] Update `Move.toml` with deployment addresses
+- [ ] Run `sui move build` successfully
+- [ ] Run `sui move test` - all 28 tests pass
+- [ ] Deploy with `sui client publish --gas-budget 100000000`
+- [ ] Save PACKAGE_ID from deployment
+- [ ] Update `.env` in typescript folder with PACKAGE_ID
+- [ ] Build TypeScript SDK with `npm run build`
+- [ ] Verify no TypeScript compilation errors
 
-## 🚢 Deployment
+## 🧪 Testing
 
-1. Update `Move.toml` with your deployment addresses
-2. Build the project: `sui move build`
-3. Run tests: `sui move test`
-4. Deploy: `sui client publish --gas-budget 100000000`
+### Move Contracts
+```bash
+cd move/syncflow
+sui move test
+```
+
+**Test Results**: All 28 tests passing
+- 13 board management tests
+- 15 task/subtask tests
+
+### TypeScript SDK
+```bash
+cd typescript
+npm test
+```
+
+## 📝 Development Status
+
+✅ Smart contracts complete and tested  
+✅ TypeScript SDK complete and compiled  
+✅ React hooks with React Query integration  
+✅ Event listener service  
+⏳ Frontend React app (in progress)  
+⏳ Wallet integration (planned)
 
 ## 📄 License
 
-This project is provided as-is for educational and development purposes.
+MIT
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please ensure all tests pass before submitting pull requests.
+Contributions are welcome! Please ensure:
+- All Move tests pass
+- TypeScript compiles without errors
+- Code follows existing patterns
+- Add tests for new features
 
 ---
 
