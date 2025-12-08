@@ -70,7 +70,7 @@ function App() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh", backgroundColor: "var(--bg-color)" }}>
       <Header
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -79,7 +79,7 @@ function App() {
         notificationCount={notificationCount}
       />
 
-      <div style={{ flex: 1, overflowY: "auto" }}>
+      <div style={{ flex: 1, overflowY: "auto", backgroundColor: "var(--bg-color)" }}>
         <div className="container">
           <div className={`tab-content ${activeTab === "dashboard" ? "active" : ""}`}>
             <Dashboard

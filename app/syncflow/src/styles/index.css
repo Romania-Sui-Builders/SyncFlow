@@ -222,6 +222,8 @@ html, body, #root {
     padding: 24px;
     max-width: 1400px;
     margin: 0 auto;
+    background-color: var(--bg-color);
+    min-height: 100%;
 }
 
 /* Tab content */
@@ -244,6 +246,7 @@ html, body, #root {
     margin-bottom: 24px;
     font-size: 1.8rem;
     font-weight: 600;
+    color: var(--text-color);
 }
 
 .projects-grid {
@@ -365,6 +368,7 @@ html, body, #root {
 .project-name {
     font-size: 1.8rem;
     font-weight: 600;
+    color: var(--text-color);
 }
 
 .back-to-dashboard {
@@ -414,6 +418,7 @@ html, body, #root {
     display: flex;
     align-items: center;
     gap: 8px;
+    color: var(--text-color);
 }
 
 .tasks-list, .members-list {
@@ -426,6 +431,7 @@ html, body, #root {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    color: var(--text-color);
 }
 
 .task-item:last-child, .member-item:last-child {
@@ -434,6 +440,7 @@ html, body, #root {
 
 .task-name, .member-name {
     font-weight: 500;
+    color: var(--text-color);
 }
 
 .task-status {
@@ -1161,92 +1168,336 @@ html, body, #root {
     }
 }
 
-/* Light mode specific overrides */
+/* Light mode - Complete modern styling */
 body.light-mode {
-    background-color: #FFFFFF;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
 }
 
 body.light-mode .header {
-    background-color: #F5F5F5;
-    border-bottom: 2px solid #E0E0E0;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+    border-bottom: 1px solid #E0E0E0;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
 }
 
 body.light-mode .header-icon {
-    color: #666666;
+    color: #495057;
 }
 
 body.light-mode .header-icon:hover {
     color: #FF8C00;
+    transform: scale(1.1);
 }
 
 body.light-mode .logo span {
-    color: #1A1A1A;
+    color: #212529;
+    font-weight: 700;
 }
 
 body.light-mode .tabs {
-    background-color: #F5F5F5;
-    border-bottom: 2px solid #E0E0E0;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+    border-bottom: 1px solid #DEE2E6;
 }
 
 body.light-mode .tab {
-    color: #666666;
+    color: #6C757D;
+    font-weight: 500;
+}
+
+body.light-mode .tab:hover {
+    background: rgba(255, 140, 0, 0.08);
+    color: #495057;
 }
 
 body.light-mode .tab.active {
     color: #FF8C00;
+    border-bottom-color: #FF8C00;
+    background: rgba(255, 140, 0, 0.05);
+}
+
+body.light-mode .dashboard-title,
+body.light-mode .project-name {
+    color: #1a1a1a;
+    font-weight: 700;
+    text-shadow: none;
+}
+
+body.light-mode .projects-grid,
+body.light-mode .tasks-grid-view,
+body.light-mode .tasks-list-view {
+    padding: 24px;
 }
 
 body.light-mode .project-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E0E0E0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+    border: 1px solid #DEE2E6;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+}
+
+body.light-mode .project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(255, 140, 0, 0.15);
+    border-color: #FF8C00;
+}
+
+body.light-mode .project-card.create-project {
+    background: linear-gradient(135deg, #FFF8F0 0%, #FFE8CC 100%);
+    border: 2px dashed #FFB366;
+}
+
+body.light-mode .project-card.create-project:hover {
+    background: linear-gradient(135deg, #FFE8CC 0%, #FFD9A3 100%);
+    border-color: #FF8C00;
+}
+
+body.light-mode .add-icon {
+    color: #FF8C00;
 }
 
 body.light-mode .task-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E0E0E0;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+    border: 1px solid #DEE2E6;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .task-card:hover {
+    box-shadow: 0 4px 16px rgba(255, 140, 0, 0.12);
+    border-color: #FFB366;
 }
 
 body.light-mode .task-row {
-    background-color: #FFFFFF;
-    border: 1px solid #E0E0E0;
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+body.light-mode .task-row:hover {
+    background: #F8F9FA;
+    border-color: #FFB366;
 }
 
 body.light-mode .project-title,
 body.light-mode .task-title {
-    color: #1A1A1A;
+    color: #1a1a1a;
+    font-weight: 700;
 }
 
-body.light-mode .project-description {
-    color: #555555;
+body.light-mode .project-description,
+body.light-mode .task-details {
+    color: #495057;
+    font-weight: 500;
+}
+
+body.light-mode .project-members,
+body.light-mode .task-due {
+    color: #495057;
+    font-weight: 500;
+}
+
+body.light-mode .project-controls {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .control-section {
+    background: linear-gradient(135deg, #F8F9FA 0%, #FFFFFF 100%);
+    border: 1px solid #E9ECEF;
+}
+
+body.light-mode .section-title {
+    color: #212529;
+    font-weight: 700;
+    border-bottom-color: #DEE2E6;
+}
+
+body.light-mode .tasks-list .task-item {
+    border-bottom-color: #E9ECEF;
+    color: #212529;
+    font-weight: 500;
+}
+
+body.light-mode .task-board {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+body.light-mode .task-board-header {
+    background: linear-gradient(135deg, #F8F9FA 0%, #FFFFFF 100%);
+    border-bottom-color: #DEE2E6;
+}
+
+body.light-mode .board-title {
+    color: #212529;
+}
+
+body.light-mode .view-toggle {
+    background: #F8F9FA;
+    color: #6C757D;
+    border: 1px solid #DEE2E6;
+}
+
+body.light-mode .view-toggle:hover {
+    background: #E9ECEF;
+    color: #495057;
+}
+
+body.light-mode .view-toggle.active {
+    background: linear-gradient(135deg, #FF8C00 0%, #FFB366 100%);
+    color: #FFFFFF;
+    border-color: #FF8C00;
+}
+
+body.light-mode .filter-btn,
+body.light-mode .deadline-reminder {
+    background: #F8F9FA;
+    color: #6C757D;
+    border: 1px solid #DEE2E6;
+}
+
+body.light-mode .filter-btn:hover,
+body.light-mode .deadline-reminder:hover {
+    background: #E9ECEF;
+    color: #495057;
+}
+
+body.light-mode .project-btn {
+    background: linear-gradient(135deg, #FF8C00 0%, #FFB366 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(255, 140, 0, 0.25);
+}
+
+body.light-mode .project-btn:hover {
+    background: linear-gradient(135deg, #FFB366 0%, #FF8C00 100%);
+    box-shadow: 0 6px 18px rgba(255, 140, 0, 0.35);
+}
+
+body.light-mode .project-btn.secondary {
+    background: #F8F9FA;
+    color: #495057;
+    border: 1px solid #DEE2E6;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+body.light-mode .project-btn.secondary:hover {
+    background: #E9ECEF;
+    border-color: #ADB5BD;
 }
 
 body.light-mode input,
 body.light-mode textarea,
 body.light-mode select {
-    background-color: #FFFFFF;
-    color: #1A1A1A;
-    border: 1px solid #E0E0E0;
+    background: #FFFFFF;
+    color: #212529;
+    border: 1px solid #CED4DA;
 }
 
 body.light-mode input:focus,
 body.light-mode textarea:focus,
 body.light-mode select:focus {
     border-color: #FF8C00;
-    box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.1);
+    box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.15);
+    background: #FFFBF5;
 }
 
 body.light-mode .button {
-    border: 1px solid #E0E0E0;
+    border: 1px solid #CED4DA;
+    background: #F8F9FA;
+    color: #495057;
+}
+
+body.light-mode .button:hover {
+    background: #E9ECEF;
+    border-color: #ADB5BD;
+}
+
+body.light-mode .button-primary {
+    background: linear-gradient(135deg, #FF8C00 0%, #FFB366 100%);
+    color: #FFFFFF;
+    border: none;
+}
+
+body.light-mode .button-primary:hover {
+    background: linear-gradient(135deg, #FFB366 0%, #FF8C00 100%);
 }
 
 body.light-mode .modal-overlay {
-    background-color: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(4px);
 }
 
 body.light-mode .modal {
-    background-color: #FFFFFF;
-    border: 1px solid #E0E0E0;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 100%);
+    border: 1px solid #DEE2E6;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+body.light-mode .modal-header {
+    border-bottom-color: #E9ECEF;
+    color: #212529;
+}
+
+body.light-mode .modal-close {
+    color: #6C757D;
+}
+
+body.light-mode .modal-close:hover {
+    color: #212529;
+    background: #F8F9FA;
+}
+
+body.light-mode .water-level-container {
+    background: #E9ECEF;
+}
+
+body.light-mode .water-level {
+    background: linear-gradient(90deg, #4CAF50 0%, #66BB6A 100%);
+}
+
+body.light-mode .status-badge {
+    border: 1px solid #DEE2E6;
+}
+
+body.light-mode .back-to-dashboard {
+    background: #F8F9FA;
+    color: #495057;
+    border: 1px solid #DEE2E6;
+}
+
+body.light-mode .back-to-dashboard:hover {
+    background: #E9ECEF;
+    color: #212529;
+}
+
+body.light-mode .chat-container {
+    background: #FFFFFF;
+    border: 1px solid #DEE2E6;
+}
+
+body.light-mode .message-item {
+    background: #F8F9FA;
+    border: 1px solid #E9ECEF;
+    color: #212529;
+}
+
+body.light-mode .message-user {
+    color: #FF8C00;
+    font-weight: 600;
+}
+
+body.light-mode .empty-state {
+    color: #6C757D;
+}
+
+body.light-mode .loading-spinner {
+    border-color: #E9ECEF;
+    border-top-color: #FF8C00;
+}
+
+body.light-mode .error-message {
+    background: #FFF5F5;
+    color: #DC3545;
+    border: 1px solid #F8D7DA;
 }
 
