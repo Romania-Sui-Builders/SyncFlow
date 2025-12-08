@@ -6,11 +6,12 @@ A beautiful, fully-featured React UI for SyncFlow, a decentralized project manag
 
 ✨ **Modern UI** - Beautiful dark/light theme with orange accents  
 📊 **Project Management** - Create and manage boards with visual progress tracking  
-✅ **Task Management** - Create tasks, update statuses, manage subtasks  
-💬 **Real-time Chat** - Collaborate with team members in integrated chatroom  
+✅ **Task Management** - Create tasks, update statuses, delete tasks (admin)  
+🪪 **Invitations** - Add admins or contributors via wallet-verified invites  
 🎯 **Status Tracking** - Track task progress through To Do → In Progress → In Review → Done  
-🏆 **Team Collaboration** - Manage team members and roles  
-⛓️ **Blockchain Integration** - Full Sui blockchain integration with wallet support  
+📈 **Task Detail View** - Expanded modal with status control, due date, participants  
+🏆 **Team Collaboration** - Manage team roles  
+⛓️ **Blockchain Integration** - Live Sui testnet integration with wallet signing  
 
 ## Quick Start
 
@@ -101,9 +102,9 @@ src/
 ### 2. Workdesk  
 - Task board for selected project
 - Grid/list view toggle
-- Task creation and editing
+- Task creation and deletion (admin)
 - Status management
-- Subtask support
+- Task detail modal (description, due date, participants)
 - Progress visualization
 - Task statistics
 
@@ -134,21 +135,10 @@ src/
 
 ## Integration with Blockchain
 
-### Current Status
-The app uses **mock data** for development. This allows you to:
-- Test UI/UX without blockchain setup
-- Develop features independently
-- Preview the complete application
-
-### Connecting to Real Blockchain
-
-See [SDK_MIGRATION.md](./SDK_MIGRATION.md) for detailed instructions on connecting the TypeScript SDK.
-
-Quick overview:
-1. Install TypeScript SDK as dependency
-2. Replace mock queries with SDK calls
-3. Connect wallet for transaction signing
-4. Deploy transactions
+- Live Sui **testnet** integration
+- Wallet connect via `@mysten/dapp-kit` ConnectButton
+- All transactions are signed by the connected wallet
+- Uses on-chain events to fetch shared board objects
 
 ## Available Scripts
 

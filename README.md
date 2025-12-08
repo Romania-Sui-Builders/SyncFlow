@@ -1,6 +1,22 @@
 # SyncFlow
 
-A decentralized board and task coordination system built on Sui blockchain.
+Decentralized board and task coordination dApp on the Sui blockchain.
+
+**Current testnet package ID:** `0xa8432da223503968a2c93317ca027aa49c222eeca2ea5cd56fb37a4139fe1452`
+
+## ⚡ Judge Quickstart (frontend)
+
+```bash
+cd app/syncflow
+npm install
+npm run dev  # http://localhost:5173
+```
+
+Production build (static output in `app/syncflow/dist`):
+
+```bash
+npm run build
+```
 
 ## 🎯 Overview
 
@@ -50,8 +66,9 @@ SyncFlow/
 ✅ Role-based access control (Admin & Contributor roles)  
 ✅ Board creation and management  
 ✅ Task lifecycle management (ToDo → InProgress → Review → Done)  
-✅ Subtask support  
+✅ Task deletion (admin only)  
 ✅ Participant management  
+✅ Invitations (add admin/contributor)  
 ✅ Event emission for all major actions  
 ✅ Comprehensive test suite (28 tests passing)
 
