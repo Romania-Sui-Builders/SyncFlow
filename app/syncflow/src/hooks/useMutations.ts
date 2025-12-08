@@ -191,8 +191,8 @@ export function useCreateTaskMutation(): UseMutationResult<
       const result = await signAndExecute({ transaction: tx });
       return result;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["boardTasks"] });
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["boardTasks", variables.boardId] });
     },
   });
 }
@@ -224,8 +224,9 @@ export function useUpdateTaskMutation(): UseMutationResult<
       const result = await signAndExecute({ transaction: tx });
       return result;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["task"] });
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["task", variables.taskId] });
+      queryClient.invalidateQueries({ queryKey: ["boardTasks", variables.boardId] });
     },
   });
 }
@@ -245,8 +246,9 @@ export function useUpdateTaskStatusMutation(): UseMutationResult<
       const result = await signAndExecute({ transaction: tx });
       return result;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["task"] });
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["task", variables.taskId] });
+      queryClient.invalidateQueries({ queryKey: ["boardTasks", variables.boardId] });
     },
   });
 }
@@ -266,8 +268,8 @@ export function useDeleteTaskMutation(): UseMutationResult<
       const result = await signAndExecute({ transaction: tx });
       return result;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["boardTasks"] });
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["boardTasks", variables.boardId] });
     },
   });
 }
@@ -294,8 +296,8 @@ export function useCreateSubtaskMutation(): UseMutationResult<
       const result = await signAndExecute({ transaction: tx });
       return result;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["taskSubtasks"] });
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["taskSubtasks", variables.taskId] });
     },
   });
 }
@@ -315,8 +317,8 @@ export function useToggleSubtaskMutation(): UseMutationResult<
       const result = await signAndExecute({ transaction: tx });
       return result;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["taskSubtasks"] });
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["taskSubtasks", variables.taskId] });
     },
   });
 }
