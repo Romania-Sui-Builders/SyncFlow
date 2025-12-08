@@ -26,9 +26,6 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <div className="header">
         <div className="header-left">
-          <div className="toggle-icon">
-            <i className="fas fa-bars"></i>
-          </div>
           <div className="logo">
             <span>Sync</span>Flow
           </div>
