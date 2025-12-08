@@ -662,9 +662,88 @@ html, body, #root {
     border-color: var(--primary-color);
 }
 
+.view-toggle.active, .filter-btn.active, .deadline-reminder.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
 .deadline-reminder {
     background-color: rgba(255, 152, 0, 0.1);
     border-color: var(--warning-color);
+}
+
+/* Filter Dropdown */
+.filter-dropdown {
+    background-color: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    box-shadow: var(--box-shadow);
+}
+
+.filter-dropdown button {
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.9rem;
+}
+
+.filter-dropdown button:hover {
+    background-color: rgba(255, 140, 0, 0.1);
+    border-color: var(--primary-color);
+}
+
+.filter-dropdown button.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+/* Reminders Panel */
+.reminders-panel {
+    background-color: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--box-shadow);
+}
+
+.reminders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.reminder-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.reminder-item:hover {
+    background-color: rgba(255, 140, 0, 0.05);
+    border-color: var(--primary-color);
+    transform: translateX(4px);
+}
+
+.reminder-item i.fa-chevron-right {
+    color: var(--text-secondary);
 }
 
 .tasks-container {
@@ -1353,6 +1432,50 @@ body.light-mode .filter-btn:hover,
 body.light-mode .deadline-reminder:hover {
     background: #E9ECEF;
     color: #495057;
+}
+
+body.light-mode .filter-btn.active,
+body.light-mode .deadline-reminder.active {
+    background: linear-gradient(135deg, #FF8C00 0%, #FFB366 100%);
+    color: #FFFFFF;
+    border-color: #FF8C00;
+}
+
+body.light-mode .filter-dropdown {
+    background: #FFFFFF;
+    border-color: #DEE2E6;
+}
+
+body.light-mode .filter-dropdown button {
+    background: #F8F9FA;
+    color: #6C757D;
+    border-color: #DEE2E6;
+}
+
+body.light-mode .filter-dropdown button:hover {
+    background: #E9ECEF;
+    color: #495057;
+}
+
+body.light-mode .filter-dropdown button.active {
+    background: linear-gradient(135deg, #FF8C00 0%, #FFB366 100%);
+    color: #FFFFFF;
+    border-color: #FF8C00;
+}
+
+body.light-mode .reminders-panel {
+    background: #FFFFFF;
+    border-color: #DEE2E6;
+}
+
+body.light-mode .reminder-item {
+    background: #F8F9FA;
+    border-color: #DEE2E6;
+}
+
+body.light-mode .reminder-item:hover {
+    background: #FFF8F0;
+    border-color: #FF8C00;
 }
 
 body.light-mode .project-btn {

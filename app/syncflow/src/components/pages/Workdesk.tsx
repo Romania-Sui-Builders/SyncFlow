@@ -25,8 +25,11 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
   const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
   const [showTaskDetail, setShowTaskDetail] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [showFilterOptions, setShowFilterOptions] = useState(false);
+  const [showReminders, setShowReminders] = useState(false);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [taskFormData, setTaskFormData] = useState({ name: "", description: "", dueDate: "" });
+  const [statusFilter, setStatusFilter] = useState<TaskStatus | "all">("all");
 
   const { board, tasks, isLoading, error } = useBoardWithTasks(selectedBoardId);
   const createTaskMutation = useCreateTaskMutation();
@@ -73,6 +76,11 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
     }
   };
 
+  const handleViewTaskDetail = (task: Task) => {
+    setSelectedTask(task);
+    setShowTaskDetail(true);
+  };
+
   const handleInvite = async (address: string, role: "contributor" | "admin") => {
     if (!selectedBoardId) return;
     try {
@@ -89,6 +97,19 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
 
   const completedCount = tasks.filter((t) => t.status === 3).length;
   const completionPercentage = tasks.length > 0 ? (completedCount / tasks.length) * 100 : 0;
+
+  // Filter tasks based on status
+  const filteredTasks = statusFilter === "all" 
+    ? tasks 
+    : tasks.filter((task) => task.status === statusFilter);
+
+  // Get tasks with upcoming deadlines (within 7 days)
+  const upcomingTasks = tasks.filter((task) => {
+    if (!task.dueDate || task.dueDate === 0) return false;
+    const now = Date.now();
+    const sevenDaysFromNow = now + (7 * 24 * 60 * 60 * 1000);
+    return task.dueDate > now && task.dueDate <= sevenDaysFromNow && task.status !== 3;
+  }).sort((a, b) => (a.dueDate || 0) - (b.dueDate || 0));
 
   return (
     <div>
@@ -213,21 +234,95 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
             >
               <i className="fas fa-list"></i> List
             </button>
-            <button className="filter-btn">
+            <button 
+              className={`filter-btn ${showFilterOptions ? "active" : ""}`}
+              onClick={() => {
+                setShowFilterOptions(!showFilterOptions);
+                if (showFilterOptions) {
+                  // Reset filter when closing
+                  setStatusFilter("all");
+                }
+              }}
+            >
               <i className="fas fa-filter"></i> Filter
             </button>
-            <button className="deadline-reminder">
+            <button 
+              className={`deadline-reminder ${showReminders ? "active" : ""}`}
+              onClick={() => setShowReminders(!showReminders)}
+            >
               <i className="fas fa-bell"></i> Reminders
             </button>
           </div>
         </div>
 
+        {/* Filter Dropdown */}
+        {showFilterOptions && (
+          <div className="filter-dropdown">
+            <button 
+              className={statusFilter === "all" ? "active" : ""}
+              onClick={() => setStatusFilter("all")}
+            >
+              All Tasks
+            </button>
+            <button 
+              className={statusFilter === 0 ? "active" : ""}
+              onClick={() => setStatusFilter(0)}
+            >
+              To Do
+            </button>
+            <button 
+              className={statusFilter === 1 ? "active" : ""}
+              onClick={() => setStatusFilter(1)}
+            >
+              In Progress
+            </button>
+            <button 
+              className={statusFilter === 2 ? "active" : ""}
+              onClick={() => setStatusFilter(2)}
+            >
+              In Review
+            </button>
+            <button 
+              className={statusFilter === 3 ? "active" : ""}
+              onClick={() => setStatusFilter(3)}
+            >
+              Done
+            </button>
+          </div>
+        )}
+
+        {/* Reminders Panel */}
+        {showReminders && (
+          <div className="reminders-panel">
+            <h3 style={{ marginBottom: "16px", fontSize: "1.2rem" }}>
+              <i className="fas fa-bell"></i> Upcoming Deadlines
+            </h3>
+            {upcomingTasks.length === 0 ? (
+              <p style={{ color: "var(--text-secondary)" }}>No upcoming deadlines in the next 7 days</p>
+            ) : (
+              <div className="reminders-list">
+                {upcomingTasks.map((task) => (
+                  <div key={task.id} className="reminder-item" onClick={() => handleViewTaskDetail(task)}>
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{task.name}</div>
+                      <div style={{ fontSize: "0.85rem", color: "var(--text-secondary)", marginTop: "4px" }}>
+                        <i className="fas fa-clock"></i> Due: {new Date(task.dueDate || 0).toLocaleDateString()}
+                      </div>
+                    </div>
+                    <i className="fas fa-chevron-right"></i>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="tasks-container">
-          {tasks.length === 0 ? (
-            <EmptyState icon="fas fa-tasks" message="No tasks yet. Create one to get started!" />
+          {filteredTasks.length === 0 ? (
+            <EmptyState icon="fas fa-tasks" message="No tasks match the current filter" />
           ) : viewMode === "grid" ? (
             <div className="tasks-grid-view">
-              {tasks.map((task) => (
+              {filteredTasks.map((task) => (
                 <TaskGridCard
                   key={task.id}
                   task={task}
@@ -242,7 +337,7 @@ export const Workdesk: React.FC<WorkdeskProps> = ({
             </div>
           ) : (
             <div className="tasks-list-view">
-              {tasks.map((task) => (
+              {filteredTasks.map((task) => (
                 <TaskListRow
                   key={task.id}
                   task={task}
