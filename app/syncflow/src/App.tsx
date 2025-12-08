@@ -47,96 +47,79 @@ function App() {
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
           alignItems: "center",
+          justifyContent: "space-between",
           height: "100vh",
-          background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)",
+          background: "#0a0a0a",
           color: "#f5f5f5",
           fontFamily: "'Montserrat', sans-serif",
           position: "relative",
           overflow: "hidden",
+          padding: "0 8%",
         }}
       >
-        {/* Animated background elements */}
-        <div
-          style={{
-            position: "absolute",
-            width: "300px",
-            height: "300px",
-            background: "radial-gradient(circle, rgba(255, 140, 0, 0.1) 0%, transparent 70%)",
-            borderRadius: "50%",
-            top: "10%",
-            left: "15%",
-            animation: "float 6s ease-in-out infinite",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            width: "200px",
-            height: "200px",
-            background: "radial-gradient(circle, rgba(255, 140, 0, 0.08) 0%, transparent 70%)",
-            borderRadius: "50%",
-            bottom: "20%",
-            right: "10%",
-            animation: "float 8s ease-in-out infinite reverse",
-          }}
-        />
+        {/* Animated stars background */}
+        <div className="stars-container">
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="star"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 5}s`,
+                animationDuration: `${2 + Math.random() * 3}s`,
+              }}
+            />
+          ))}
+        </div>
 
+        {/* Left side - Wallet connection */}
         <div
           style={{
-            textAlign: "center",
+            flex: 1,
             zIndex: 1,
-            maxWidth: "600px",
-            padding: "40px",
-            background: "rgba(30, 30, 46, 0.6)",
-            backdropFilter: "blur(10px)",
-            borderRadius: "20px",
-            border: "1px solid rgba(255, 140, 0, 0.2)",
-            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.3)",
+            maxWidth: "500px",
           }}
         >
-          <div style={{ marginBottom: "32px" }}>
-            <h1
-              style={{
-                fontSize: "3.5rem",
-                marginBottom: "16px",
-                background: "linear-gradient(135deg, #FF8C00 0%, #FFB366 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                fontWeight: "700",
-              }}
-            >
-              Sync<span style={{ color: "#FF8C00" }}>Flow</span>
-            </h1>
-            <p
-              style={{
-                fontSize: "1.3rem",
-                color: "#b0b0b0",
-                marginBottom: "12px",
-                fontWeight: "500",
-              }}
-            >
-              Decentralized Project Management on Sui
-            </p>
-            <p style={{ fontSize: "1rem", color: "#888888", lineHeight: "1.6" }}>
-              Connect your wallet to start collaborating on blockchain-powered projects
-            </p>
-          </div>
+          <h1
+            style={{
+              fontSize: "3.5rem",
+              marginBottom: "24px",
+              background: "linear-gradient(135deg, #FF8C00 0%, #FFB366 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              fontWeight: "700",
+              lineHeight: "1.2",
+            }}
+          >
+            Welcome to<br />Sync<span style={{ color: "#FF8C00" }}>Flow</span>
+          </h1>
+          
+          <p
+            style={{
+              fontSize: "1.2rem",
+              color: "#b0b0b0",
+              marginBottom: "40px",
+              lineHeight: "1.8",
+            }}
+          >
+            Decentralized project management powered by the Sui blockchain
+          </p>
 
-          <div style={{ marginBottom: "32px" }}>
+          <div style={{ marginBottom: "24px" }}>
             <ConnectButton />
           </div>
 
           <div
             style={{
               paddingTop: "24px",
-              borderTop: "1px solid rgba(255, 140, 0, 0.15)",
+              borderTop: "1px solid rgba(255, 140, 0, 0.2)",
+              marginTop: "32px",
             }}
           >
-            <p style={{ fontSize: "0.9rem", color: "#999", marginBottom: "16px" }}>
-              Don't have a Sui wallet yet?
+            <p style={{ fontSize: "0.95rem", color: "#888", marginBottom: "16px" }}>
+              Don't have a wallet?
             </p>
             <a
               href="https://slush.app/"
@@ -145,8 +128,8 @@ function App() {
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: "8px",
-                padding: "12px 24px",
+                gap: "10px",
+                padding: "14px 28px",
                 background: "rgba(255, 140, 0, 0.1)",
                 border: "1px solid #FF8C00",
                 borderRadius: "8px",
@@ -171,7 +154,165 @@ function App() {
           </div>
         </div>
 
+        {/* Right side - Features */}
+        <div
+          style={{
+            flex: 1,
+            zIndex: 1,
+            maxWidth: "550px",
+            padding: "40px",
+            background: "rgba(15, 15, 15, 0.7)",
+            backdropFilter: "blur(10px)",
+            borderRadius: "24px",
+            border: "1px solid rgba(255, 140, 0, 0.2)",
+            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.5)",
+          }}
+        >
+          <h2
+            style={{
+              fontSize: "2rem",
+              marginBottom: "32px",
+              color: "#FF8C00",
+              fontWeight: "700",
+            }}
+          >
+            What We Do
+          </h2>
+          
+          <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+            <div style={{ display: "flex", gap: "16px" }}>
+              <div
+                style={{
+                  minWidth: "48px",
+                  height: "48px",
+                  background: "linear-gradient(135deg, #FF8C00 0%, #FFB366 100%)",
+                  borderRadius: "12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "1.5rem",
+                }}
+              >
+                🔗
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1.2rem", marginBottom: "8px", color: "#fff" }}>
+                  Blockchain-Powered
+                </h3>
+                <p style={{ color: "#b0b0b0", lineHeight: "1.6" }}>
+                  Built on Sui blockchain for true ownership and transparency of your projects
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "16px" }}>
+              <div
+                style={{
+                  minWidth: "48px",
+                  height: "48px",
+                  background: "linear-gradient(135deg, #FF8C00 0%, #FFB366 100%)",
+                  borderRadius: "12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "1.5rem",
+                }}
+              >
+                👥
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1.2rem", marginBottom: "8px", color: "#fff" }}>
+                  Team Collaboration
+                </h3>
+                <p style={{ color: "#b0b0b0", lineHeight: "1.6" }}>
+                  Invite admins and contributors, manage permissions, and work together seamlessly
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "16px" }}>
+              <div
+                style={{
+                  minWidth: "48px",
+                  height: "48px",
+                  background: "linear-gradient(135deg, #FF8C00 0%, #FFB366 100%)",
+                  borderRadius: "12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "1.5rem",
+                }}
+              >
+                ✅
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1.2rem", marginBottom: "8px", color: "#fff" }}>
+                  Task Management
+                </h3>
+                <p style={{ color: "#b0b0b0", lineHeight: "1.6" }}>
+                  Create, track, and complete tasks with deadlines, statuses, and subtasks
+                </p>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "16px" }}>
+              <div
+                style={{
+                  minWidth: "48px",
+                  height: "48px",
+                  background: "linear-gradient(135deg, #FF8C00 0%, #FFB366 100%)",
+                  borderRadius: "12px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "1.5rem",
+                }}
+              >
+                🔒
+              </div>
+              <div>
+                <h3 style={{ fontSize: "1.2rem", marginBottom: "8px", color: "#fff" }}>
+                  Decentralized & Secure
+                </h3>
+                <p style={{ color: "#b0b0b0", lineHeight: "1.6" }}>
+                  No central authority. Your data is on-chain, immutable, and under your control
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <style>{`
+          .stars-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+          }
+          
+          .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #FF8C00;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #FF8C00, 0 0 20px #FF8C00;
+            animation: twinkle linear infinite;
+          }
+          
+          @keyframes twinkle {
+            0%, 100% {
+              opacity: 0;
+              transform: scale(0);
+            }
+            50% {
+              opacity: 1;
+              transform: scale(1);
+            }
+          }
+          
           @keyframes float {
             0%, 100% { transform: translateY(0) translateX(0); }
             50% { transform: translateY(-20px) translateX(10px); }
