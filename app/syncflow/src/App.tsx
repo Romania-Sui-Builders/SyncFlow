@@ -58,17 +58,16 @@ function App() {
           padding: "0 8%",
         }}
       >
-        {/* Animated stars background */}
+        {/* Animated falling stars background */}
         <div className="stars-container">
-          {[...Array(50)].map((_, i) => (
+          {[...Array(35)].map((_, i) => (
             <div
               key={i}
-              className="star"
+              className="falling-star"
               style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 5}s`,
-                animationDuration: `${2 + Math.random() * 3}s`,
+                left: `${(i * 2.85)}%`,
+                animationDelay: `${-Math.random() * 10}s`,
+                animationDuration: `${6 + Math.random() * 3}s`,
               }}
             />
           ))}
@@ -294,14 +293,20 @@ function App() {
             pointer-events: none;
           }
           
-          .star {
+          .falling-star {
             position: absolute;
-            width: 3px;
-            height: 3px;
-            background: #FF8C00;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #FF8C00, 0 0 20px #FF8C00;
-            animation: twinkle linear infinite;
+            width: 1px;
+            height: 80px;
+            top: -100px;
+            background: linear-gradient(to bottom, 
+              rgba(255, 140, 0, 0) 0%, 
+              rgba(255, 180, 50, 0.7) 25%, 
+              #FF8C00 50%, 
+              rgba(255, 140, 0, 0.6) 75%, 
+              rgba(255, 140, 0, 0) 100%
+            );
+            box-shadow: 0 0 4px #FF8C00, 0 0 8px rgba(255, 140, 0, 0.4);
+            animation: rainFall linear infinite;
           }
           
           .landing-left {
@@ -334,14 +339,20 @@ function App() {
             }
           }
           
-          @keyframes twinkle {
-            0%, 100% {
+          @keyframes rainFall {
+            0% {
+              transform: translateY(-100px);
               opacity: 0;
-              transform: scale(0);
             }
-            50% {
+            10% {
               opacity: 1;
-              transform: scale(1);
+            }
+            90% {
+              opacity: 0.8;
+            }
+            100% {
+              transform: translateY(calc(100vh + 100px));
+              opacity: 0;
             }
           }
           
