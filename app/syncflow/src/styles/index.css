@@ -47,13 +47,14 @@ body.light-mode {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
 }
 
 body {
     font-family: 'Montserrat', sans-serif;
     background-color: var(--bg-color);
     color: var(--text-color);
-    transition: var(--transition);
+    transition: background-color 0.5s ease, color 0.5s ease;
     min-height: 100vh;
     overflow-x: hidden;
 }
@@ -74,6 +75,7 @@ html, body, #root {
     position: sticky;
     top: 0;
     z-index: 100;
+    transition: background-color 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
 }
 
 .header-left, .header-center, .header-right {
@@ -261,7 +263,7 @@ html, body, #root {
     box-shadow: var(--box-shadow);
     padding: 20px;
     cursor: pointer;
-    transition: var(--transition);
+    transition: all 0.3s ease, background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
     min-height: 200px;
     position: relative;
     overflow: hidden;
@@ -718,7 +720,7 @@ html, body, #root {
     padding: 20px;
     box-shadow: var(--box-shadow);
     cursor: pointer;
-    transition: var(--transition);
+    transition: all 0.3s ease, background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
     min-height: 180px;
     display: flex;
     flex-direction: column;
@@ -896,6 +898,7 @@ html, body, #root {
     max-height: 90vh;
     overflow-y: auto;
     animation: slideUp 0.3s ease;
+    transition: background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
 }
 
 @keyframes slideUp {
