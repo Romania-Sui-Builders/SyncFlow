@@ -76,6 +76,7 @@ function App() {
 
         {/* Left side - Wallet connection */}
         <div
+          className="landing-left"
           style={{
             flex: 1,
             zIndex: 1,
@@ -156,6 +157,7 @@ function App() {
 
         {/* Right side - Features */}
         <div
+          className="landing-right"
           style={{
             flex: 1,
             zIndex: 1,
@@ -300,6 +302,36 @@ function App() {
             border-radius: 50%;
             box-shadow: 0 0 10px #FF8C00, 0 0 20px #FF8C00;
             animation: twinkle linear infinite;
+          }
+          
+          .landing-left {
+            animation: slideInLeft 1s ease-out;
+          }
+          
+          .landing-right {
+            animation: slideInRight 1s ease-out;
+          }
+          
+          @keyframes slideInLeft {
+            from {
+              opacity: 0;
+              transform: translateX(-100px);
+            }
+            to {
+              opacity: 1;
+              transform: translateX(0);
+            }
+          }
+          
+          @keyframes slideInRight {
+            from {
+              opacity: 0;
+              transform: translateX(100px);
+            }
+            to {
+              opacity: 1;
+              transform: translateX(0);
+            }
           }
           
           @keyframes twinkle {
